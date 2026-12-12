@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Naperville Dash Optimizer</title>
+<meta name="claude:search" content="A hands-off earnings optimizer for food-delivery drivers working downtown Naperville, Illinois and the surrounding ten miles. Dash mode logs time, miles and time in each zone from GPS, alerts you when to relocate, grades offers with a bar that adapts to idle time and demand, tracks hotspot marks and bonus challenges, and shows the best times of the week. Radar-style map, light and dark themes.">
+<style>
+:root{--bg:#e9edf1;--c:#fff;--t:#14202b;--m:#5b6b79;--a:#d6321f;--g:#0f8a4b;--y:#b86e00;--r:#c62828;--b:#d3dbe3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151c;--c:#16212b;--t:#e8eef3;--m:#8fa1b0;--a:#ff6a52;--g:#35c97a;--y:#f0a52e;--r:#ff6b6b;--b:#263543}}
+:root[data-theme="dark"]{--bg:#0e151c;--c:#16212b;--t:#e8eef3;--m:#8fa1b0;--a:#ff6a52;--g:#35c97a;--y:#f0a52e;--r:#ff6b6b;--b:#263543}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:720px;margin:0 auto;padding:12px}
+h1{font-size:22px;margin:6px 0 2px;letter-spacing:-.3px}h2{font-size:16px;margin:0 0 8px}
+.s{color:var(--m);font-size:13px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:12px;margin:10px 0}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;padding:10px 4px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font:inherit;font-weight:600}
+.tabs button.on{background:var(--t);border-color:var(--t);color:var(--c)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1;min-width:92px}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--m);gap:3px;flex:1;min-width:92px}
+input,select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);width:100%}
+button{cursor:pointer}
+button.p{background:var(--a);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:700}
+button.q{background:none;border:1px solid var(--b);color:var(--t);border-radius:8px;padding:9px 12px;font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.big{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.v{font-size:30px;font-weight:900;letter-spacing:-.5px}
+.g{color:var(--g)}.y{color:var(--y)}.r{color:var(--r)}
+.z{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--b)}
+.bn{border-left:4px solid var(--b);padding:6px 10px;margin:10px 0;background:var(--bg);border-radius:6px}
+svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:6px 4px;text-align:left;border-top:1px solid var(--b)}
+.gr{table-layout:fixed;font-size:11px}.gr td,.gr th{text-align:center;padding:5px 1px}
+ol{padding-left:20px;margin:0}li{margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Naperville Dash Optimizer</h1>
+<div class="s">Downtown Naperville plus ten miles. Zone demand is a time-of-day model that learns from your logged dashes and the hotspots you mark. It isn’t live DoorDash data.</div>
+<div class="tabs" id="tabs"><button data-t="now" class="on">Go here</button><button data-t="offer">Grade offer</button><button data-t="log">Stats</button><button data-t="play">Playbook</button></div>
+
+<section id="now">
+<div class="card" id="dash"></div>
+<div class="card">
+<div class="row"><label>Day<select id="day"></select></label><label>Time: <span id="hl"></span><input type="range" id="hr" min="0" max="23.5" step="0.5"></label><label>I’m at<select id="here"></select></label></div>
+<div class="row" style="margin-top:8px"><button class="q" id="live">Use live time</button><button class="q" id="gps">Locate me</button><label style="flex-direction:row;align-items:center;gap:6px;flex:none"><input type="checkbox" id="wx" style="width:auto"> Rain, cold or snow</label><label style="flex-direction:row;align-items:center;gap:6px;flex:none"><input type="checkbox" id="evt" style="width:auto"> Local event</label></div>
+<div class="s" id="gs" style="margin-top:6px"></div>
+</div>
+<div class="card" id="top"></div>
+<div class="card"><svg id="map" viewBox="-220 -220 440 440" role="img" aria-label="Radar map of zones within ten miles of downtown Naperville"></svg>
+<div class="s">Bigger bubbles earn more. When the Dasher app shows a hotspot, tap that zone: once for warm, twice for hot, three times for very hot, again to clear. Marks expire after 45 minutes and the app remembers when they usually appear. The dashed line is your route for the next four hours.</div>
+<button class="q" id="clr" style="margin-top:8px">Clear hotspot marks</button></div>
+<div class="card" id="plan"></div>
+</section>
+
+<section id="offer" hidden>
+<div class="card"><h2>Grade an offer</h2>
+<div class="row"><label>Total pay ($)<input id="pay" type="number" step=".25" inputmode="decimal"></label><label>Miles<input id="mi" type="number" step=".1" inputmode="decimal"></label><label>Stops<select id="st"><option>1<option>2<option>3</select></label></div>
+<div class="row" style="margin-top:8px"><label>Drop-off lands in<select id="dz"></select></label><label>Restaurant wait (min)<input id="wt" type="number" value="6" inputmode="numeric"></label></div>
+<div id="ov" style="margin-top:12px"></div></div>
+<div class="card"><h2>Your bar</h2>
+<div class="row"><label>Target $/hr<input id="tgt" type="number" inputmode="decimal"></label><label>Min $/mile<input id="mpm" type="number" step=".05" inputmode="decimal"></label><label>Car cost per mile ($)<input id="cpm" type="number" step=".01" inputmode="decimal"></label><label>Acceptance goal (%)<input id="ar" type="number" inputmode="numeric"></label></div>
+<div class="s" style="margin-top:8px">The $/hr bar rises to your logged average after three hours, drops when you’ve been idle, and rises when demand is high.</div>
+<div id="ac" style="margin-top:8px"></div></div>
+<div class="card"><h2>Active challenge</h2>
+<div class="row"><label>Bonus ($)<input id="cb" type="number" inputmode="decimal"></label><label>Deliveries needed<input id="cn" type="number" inputmode="numeric"></label><label>Done so far<input id="cd" type="number" inputmode="numeric"></label></div>
+<div class="s" style="margin-top:6px">Each remaining delivery gets an equal share of the bonus when grading offers. Dash mode adds the bonus to your earnings when you finish.</div></div>
+</section>
+
+<section id="log" hidden>
+<div class="card" id="sum"></div>
+<div class="card" id="gridc"></div>
+<div class="card"><h2>Add a session by hand</h2>
+<div class="row"><label>Mostly waited in<select id="lz"></select></label><label>Hours online<input id="lh" type="number" step=".25" inputmode="decimal"></label><label>Earned ($)<input id="le" type="number" step=".01" inputmode="decimal"></label><label>Miles<input id="lm" type="number" step=".1" inputmode="decimal"></label></div>
+<div class="row" style="margin-top:10px"><button class="p" id="add">Save session</button><button class="q" id="undo">Undo last</button></div></div>
+</section>
+
+<section id="play" hidden>
+<div class="card"><h2>How the edge actually works</h2>
+<div class="s" style="margin-bottom:6px">DoorDash doesn’t publish its dispatch rules, so nothing here “hacks” it. You win on position, timing and selectivity, and the app automates the bookkeeping.</div>
+<ol>
+<li><b>Sit inside a cluster.</b> Offers favor Dashers near the pickup. Wait at the center of five or more restaurants, such as Jefferson and Main downtown or Rt 59 near Ogden.</li>
+<li><b>Be early.</b> Dash mode tells you the next strong window. Friday and Saturday dinner is the biggest block, and weekday lunch favors Lisle and North Naperville.</li>
+<li><b>Mark hotspots fast.</b> Copy what the Dasher app shows. Marks fade out over 45 minutes, and the app discounts a hotspot that will expire before you can drive there.</li>
+<li><b>Price the trip home.</b> Use “Drop-off lands in.” A $7 offer that strands you often loses to a $5 offer that lands in a hot zone.</li>
+<li><b>Let the bar flex.</b> Wait for better offers when busy, and lower the bar when idle. The app does this for you.</li>
+<li><b>Count challenges.</b> Enter the bonus so every offer is graded with its share.</li>
+<li><b>Watch acceptance.</b> Decline cheap offers, but keep the rate your Dasher app says your perks need.</li>
+<li><b>Turn on the weather and event toggles</b> when they apply. Orders jump and fewer people dash.</li>
+<li><b>Skip slow kitchens.</b> If a restaurant makes you wait over ten minutes twice, enter the longer wait when grading its offers.</li>
+</ol>
+<div class="s" style="margin-top:10px">Stay inside DoorDash’s terms: no GPS spoofing, shared accounts or multiple accounts. Those get Dashers deactivated.</div>
+</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),E=(s,h)=>{$(s).innerHTML=h};
+const HOME=[41.7858,-88.1473],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],HX=27e5,HL=[0,3,6,10];
+const Z=[
+["Downtown Naperville",41.7858,-88.1473,"r",95,"Downtown"],
+["Rt 59 & Ogden (Fox Valley)",41.765,-88.233,"s",88,"Fox Valley"],
+["Rt 59 & 95th (Crossings)",41.727,-88.201,"s",74,"Crossings"],
+["North Naperville (Warrenville Rd)",41.813,-88.166,"o",66,"N. Naperville"],
+["South Naperville (75th & Book Rd)",41.748,-88.133,"h",62,"S. Naperville"],
+["Lisle (Ogden & Rt 53)",41.801,-88.075,"o",76,"Lisle"],
+["Woodridge (75th & Rt 53)",41.748,-88.06,"h",60,"Woodridge"],
+["Bolingbrook (Boughton & Weber)",41.699,-88.098,"s",72,"Bolingbrook"],
+["Downtown Wheaton",41.866,-88.107,"r",68,"Wheaton"],
+["Eola Rd & Aurora",41.751,-88.265,"h",56,"Eola"]
+];
+const W={r:[.6,1,.5],s:[.8,.85,.35],o:[1,.55,.15],h:[.45,1,.3]};
+let S={log:[],hs:{},hh:[],acc:0,dec:0,tgt:22,mpm:1.6,ar:70,cpm:.7,wx:0,ev:0,ch:{b:0,n:0,d:0},act:null},pos=null,live=true,wl=null,wid=null,tr=[],lastD=0,lastS=0,lastK="",lastAdv="",lastSum="";
+try{Object.assign(S,JSON.parse(localStorage.getItem("ddo")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("ddo",JSON.stringify(S))}catch(e){}};
+const nowT=()=>{const n=new Date();return{d:n.getDay(),h:Math.min(23.5,Math.round((n.getHours()+n.getMinutes()/60)*2)/2)}};
+let T=nowT();
+const fmt=h=>{h=((h%24)+24)%24;return (Math.floor(h)%12||12)+(h%1?":30":"")+(h<12?" AM":" PM")};
+const g=(h,m,s)=>Math.exp(-((h-m)**2)/(2*s*s));
+function dem(z,h,d){h=((h%24)+24)%24;const w=W[z[3]],we=d%6==0,fs=d==5||d==6;
+ const l=w[0]*g(h,12.25,1.3)*(we&&z[3]=="o"?.35:1),n=w[1]*g(h,18.75,1.7)*(fs?1.25:d==0?1.1:1),t=w[2]*g(h,21.75,1.3)*(fs?1.2:.8);
+ return Math.min(1,(l+n+t)*z[4]/100*(S.wx?1.25:1)*(S.ev?1.15:1))}
+const D=(a,b)=>{const r=Math.PI/180;return 3959*Math.hypot((b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),(b[0]-a[0])*r)*1.3};
+const P=()=>pos||HOME,ZC=i=>[Z[i][1],Z[i][2]];
+const near=p=>{let b=-1,bd=2.5;Z.forEach((z,i)=>{const m=D(p,ZC(i))/1.3;if(m<bd){bd=m;b=i}});return b};
+const hsB=i=>{const k=S.hs[i];if(!k)return 0;const r=(k.t+HX-Date.now())/6e4;return r<=0?0:HL[k.l]*Math.min(1,r/15)};
+const hp=(i,h,d)=>Math.min(1,S.hh.filter(x=>x.z==i&&Math.abs(x.h-h)<=1.5&&(x.d%6==0)==(d%6==0)).length/4);
+const zs=e=>{const t=e.zt||{[e.z]:e.h*60},s=Object.values(t).reduce((a,b)=>a+b,0)||1;return Object.entries(t).map(([z,m])=>({z:+z,h:m/60,e:e.e*m/s}))};
+function rate(i,h,d){d=(d+Math.floor(h/24))%7;let p=8+24*dem(Z[i],h,d);
+ const L=S.log.flatMap(zs).filter(x=>x.z==i),H=L.reduce((a,x)=>a+x.h,0);
+ if(H){const w=Math.min(.75,H/(H+6));p=p*(1-w)+L.reduce((a,x)=>a+x.e,0)/H*w}
+ const q=4*hp(i,h%24,d);return p+(live&&d==T.d&&Math.abs(h-T.h)<.75?Math.max(hsB(i),q):q)}
+const eff=(p,i,h,d)=>{const m=D(p,ZC(i));let r=rate(i,h,d);const k=S.hs[i];
+ if(k&&live&&Math.abs(h-T.h)<.75&&(k.t+HX-Date.now())/6e4<m/26*60)r-=hsB(i);
+ return{m,v:(r*2-S.cpm*m)/(2+m/26)}};
+const rank=(h,d)=>Z.map((z,i)=>({i,...eff(P(),i,h,d),r:rate(i,h,d)})).sort((a,b)=>b.v-a.v);
+function rt(){let p=P(),r=[];for(let k=0;k<4;k++){const hh=T.h+k,b=Z.map((z,i)=>({i,...eff(p,i,hh,T.d)})).sort((a,b)=>b.v-a.v)[0];r.push({i:b.i,h:hh,m:b.m});p=ZC(b.i)}return r}
+const avg=()=>{const h=S.log.reduce((a,e)=>a+e.h,0),e=S.log.reduce((a,x)=>a+x.e,0),m=S.log.reduce((a,x)=>a+x.m,0);return{h,e,m,r:h?e/h:0}};
+function nextWin(){for(let k=0;k<48;k++){const h=T.h+k/2,d=(T.d+Math.floor(h/24))%7,b=Math.max(...Z.map((z,i)=>rate(i,h,d)));
+ if(b>=24)return k?`Next strong window: ${DN[d]} ${fmt(h)}, about $${b.toFixed(0)}/hr.`:`Demand is strong right now, about $${b.toFixed(0)}/hr.`}return "No strong window in the next 24 hours."}
+function coach(){const a=S.act,n=Date.now(),R=rank(T.h,T.d),b=R[0],c=near(P()),cu=c>=0?R.find(x=>x.i==c):null,idle=Math.max(0,(n-a.free)/6e4);
+ if(a.free>n)return["g",`On an order. After the drop, the best spot is ${Z[b.i][5]}.`];
+ if(b.r<14)return["r","Demand is thin everywhere. Going offline for a while may beat circling."];
+ if(!cu)return["y",`You’re off the grid. Head to ${Z[b.i][5]}, ${b.m.toFixed(1)} mi.`];
+ if(b.i!=cu.i&&b.v-cu.v>=2&&idle>=8)return["y",`Idle ${idle.toFixed(0)} min. Move to ${Z[b.i][5]} for about $${(b.v-cu.v).toFixed(0)}/hr more.`];
+ return["g",idle>=1?`Waiting ${idle.toFixed(0)} min in a good spot. Stay put.`:"Good spot. Accept offers that clear your bar."]}
+
+const er=()=>{$("#gs").textContent="GPS is blocked in this view. Open the artifact link in your browser, or pick your zone and add miles by hand."};
+function gp(p){const c=p.coords;if(c.accuracy>80)return;const q=[c.latitude,c.longitude],n=Date.now(),a=S.act,z=near(q);pos=q;
+ if(a){if(a.l){const d=D(a.l.p,q)/1.3,dt=(n-a.l.t)/1e3;if(d>.01&&dt<600&&d/(dt/3600)<90)a.mi+=d;if(z>=0)a.zt[z]=(a.zt[z]||0)+Math.min(dt,120)/60}
+  a.l={p:q,t:n};if(!tr.length||D(tr[tr.length-1],q)/1.3>.05){tr.push(q);if(tr.length>400)tr.shift()}
+  if(n-lastS>15e3){lastS=n;save()}}
+ z>=0?$("#here").value=z:$("#here").selectedIndex=-1;$("#gs").textContent="GPS locked, accurate to "+Math.round(c.accuracy)+" m.";
+ if(n-lastD>3e3){lastD=n;drawNow()}}
+function watch(){if(wid!=null)return;try{wid=navigator.geolocation.watchPosition(gp,er,{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}catch(e){er()}wake()}
+const wake=()=>{try{navigator.wakeLock.request("screen").then(l=>wl=l).catch(()=>{})}catch(e){}};
+function unwatch(){try{if(wid!=null)navigator.geolocation.clearWatch(wid)}catch(e){}wid=null;try{wl&&wl.release()}catch(e){}wl=null}
+document.onvisibilitychange=()=>{if(!document.hidden&&S.act)wake()};
+function startDash(){const n=Date.now();S.act={t0:n,free:n,mi:0,zt:{},earn:0,n:0,l:null};tr=[];save();watch()}
+function endDash(){const a=S.act;if(!a)return;const h=(Date.now()-a.t0)/36e5,c=pos?near(pos):-1;
+ let z=Object.keys(a.zt).sort((x,y)=>a.zt[y]-a.zt[x])[0];if(z==null)z=c>=0?c:0;
+ if(h>.03){S.log.push({z:+z,h,e:a.earn,m:a.mi,t:a.t0,zt:Object.keys(a.zt).length?a.zt:undefined});lastSum=`Saved: ${h.toFixed(1)} h, $${a.earn.toFixed(2)}, $${(a.earn/h).toFixed(0)}/hr, ${a.mi.toFixed(1)} mi.`}
+ S.act=null;unwatch();save();drawLog();drawNow()}
+
+function dashSkel(){const a=S.act;
+ if(!a){E("#dash",`<h2>Dash mode</h2><div class="s">${nextWin()}</div>${lastSum?`<div class="s">${lastSum}</div>`:""}<button class="p" id="go" style="margin-top:10px">Start dash</button><div class="s" style="margin-top:6px">GPS logs your time, miles and time in each zone. You tap the pay after each delivery.</div>`);
+  $("#go").onclick=()=>{startDash();dashSkel()};return}
+ E("#dash",`<h2>On the clock</h2><div class="row"><div><div class="big" id="de"></div><div class="s" id="dc"></div></div><div><div class="big" id="dr"></div><div class="s" id="dn"></div></div><div><div class="big" id="dt"></div><div class="s" id="dm"></div></div></div>
+ <div class="bn" id="co"></div>
+ <div class="row"><label>Delivery pay ($)<input id="dp" type="number" step=".01" inputmode="decimal"></label><label>Miles (no GPS)<input id="dmi" type="number" step=".1" inputmode="decimal"></label><button class="p" id="dd">Delivery done</button><button class="q" id="end">End dash</button></div>
+ <div class="s" style="margin-top:6px">Keep this page open. It holds the screen awake so GPS keeps logging.</div>`);
+ $("#dd").onclick=()=>{const v=+$("#dp").value;if(!(v>0))return;a.earn+=v;a.n++;a.mi+=+$("#dmi").value||0;a.free=Date.now();
+  if(S.ch.n>S.ch.d){S.ch.d++;if(S.ch.d>=S.ch.n){a.earn+=S.ch.b;S.ch={b:0,n:0,d:0}}syncS()}
+  $("#dp").value="";$("#dmi").value="";save();dashLive();eo()};
+ $("#end").onclick=()=>{endDash();dashSkel()};dashLive()}
+function dashLive(){const a=S.act;if(!a||!$("#dt"))return;const h=Math.max((Date.now()-a.t0)/36e5,.1),T$=(i,t)=>{$(i).textContent=t};
+ T$("#de","$"+a.earn.toFixed(2));T$("#dc",a.n+" deliveries");T$("#dr","$"+(a.earn/h).toFixed(0)+"/hr");T$("#dn","$"+((a.earn-S.cpm*a.mi)/h).toFixed(0)+"/hr after mileage");
+ T$("#dt",((Date.now()-a.t0)/36e5).toFixed(2)+" h");T$("#dm",a.mi.toFixed(1)+" miles");
+ const c=coach();$("#co").style.borderColor="var(--"+c[0]+")";$("#co").textContent=c[1];
+ if(c[0]=="y"&&c[1]!=lastAdv){lastAdv=c[1];try{navigator.vibrate(200)}catch(e){}}}
+
+function drawNow(){
+ const R=rank(T.h,T.d),b=R[0],z=Z[b.i],lv=b.r>=26?["hot","g"]:b.r>=20?["steady","y"]:["slow","r"];
+ E("#top",`<h2>${DN[T.d]} ${fmt(T.h)}: head to</h2><div class="big">${z[0]}</div><div><span class="v ${lv[1]}">$${b.r.toFixed(0)}/hr</span> <span class="s">estimated gross, ${lv[0]} demand, ${b.m<.4?"you’re here":b.m.toFixed(1)+" mi away"}</span></div>`+
+ R.slice(1,5).map(x=>`<div class="z"><span>${Z[x.i][0]}</span><span>$${x.r.toFixed(0)}/hr, ${x.m.toFixed(1)} mi</span></div>`).join(""));
+ const p=rt();let o=[],last=-1;p.forEach(s=>{if(s.i!=last){o.push(s);last=s.i}});
+ E("#plan",`<h2>Your next four hours</h2>`+o.map(s=>`<div class="z"><span><b>${fmt(s.h)}</b> ${Z[s.i][0]}</span><span>${s.m>.4?"drive "+s.m.toFixed(1)+" mi":"stay put"}</span></div>`).join("")+`<div class="s" style="margin-top:6px">It only moves you when the extra earnings beat the cost of dead miles, valued at $${S.cpm.toFixed(2)} a mile.</div>`);
+ const sc=20,xy=(la,lo)=>[(lo-HOME[1])*Math.cos(HOME[0]*Math.PI/180)*69.17*sc,-(la-HOME[0])*69*sc];
+ let s=[2.5,5,7.5,10].map(m=>`<circle r="${m*sc}" fill="none" stroke="var(--b)"/><text x="${m*sc*.71+2}" y="${-m*sc*.71}" font-size="8" fill="var(--m)">${m} mi</text>`).join("");
+ if(tr.length>1)s+=`<polyline points="${tr.map(q=>xy(...q).join(",")).join(" ")}" fill="none" stroke="var(--t)" stroke-opacity=".4" stroke-width="1.5"/>`;
+ s+=`<polyline points="${[xy(...P()),...p.map(q=>xy(...ZC(q.i)))].map(q=>q.join(",")).join(" ")}" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ Z.forEach((zz,i)=>{const[x,y]=xy(zz[1],zz[2]),r=rate(i,T.h,T.d),c=r>=26?"var(--g)":r>=20?"var(--y)":"var(--r)",rad=6+Math.max(0,r-8)/2.2,k=hsB(i)>0?S.hs[i].l:0;
+  s+=`<g data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${rad}" fill="${c}" fill-opacity=".5" stroke="${k?"var(--a)":c}" stroke-width="${k?1+k*1.5:1}"/><text x="${x}" y="${y-rad-3}" font-size="9" text-anchor="middle" fill="var(--t)">${zz[5]}${k?" "+"🔥".repeat(k):""}</text></g>`});
+ const[px,py]=xy(...P());s+=`<circle cx="${px}" cy="${py}" r="4" fill="var(--t)"/>`;E("#map",s);
+ if(!S.act)dashSkel();eo()}
+
+function eo(){const raw=+$("#pay").value,mi=+$("#mi").value;
+ if(!raw||!mi){E("#ov",'<span class="s">Enter the pay and miles shown on the offer.</span>');return}
+ const st=+$("#st").value,dz=$("#dz").value,wt=+$("#wt").value||0,b=rank(T.h,T.d)[0],a=S.act,
+ idle=a?Math.max(0,(Date.now()-a.free)/6e4):0,c=near(P()),cr=c>=0?rate(c,T.h,T.d):b.r,
+ ch=S.ch.n>S.ch.d?S.ch.b/(S.ch.n-S.ch.d):0,pay=raw+ch,
+ rm=dz===""?0:rate(+dz,T.h+.5,T.d)>=b.r*.9?0:D(ZC(dz),ZC(b.i))*.6,
+ mins=wt+(mi+rm)/22*60+3*st,hr=pay/(mins/60),pm=pay/(mi+rm),net=pay-S.cpm*(mi+rm),
+ A=avg(),f=(idle>20?.8:idle>10?.9:1)*(cr>=26?1.08:cr<16?.92:1),Tg=Math.max(S.tgt,A.h>=3?A.r:0)*f,
+ ok=hr>=Tg&&pm>=S.mpm,mid=hr>=Tg*.88&&pm>=S.mpm*.88,v=ok?["Accept","g"]:mid?["Marginal","y"]:["Decline","r"];
+ E("#ov",`<div class="v ${v[1]}">${v[0]}</div><div><b>$${hr.toFixed(0)}/hr</b> and <b>$${pm.toFixed(2)}/mi</b>, $${net.toFixed(2)} left after mileage</div><div class="s">About ${mins.toFixed(0)} minutes with a ${wt} minute wait${rm>.5?` and ${rm.toFixed(1)} dead miles back toward ${Z[b.i][5]}`:""}${ch?`, counting $${ch.toFixed(2)} of challenge bonus`:""}. Your bar is $${Tg.toFixed(0)}/hr and $${S.mpm.toFixed(2)}/mi${f<1?", lowered because you’ve been idle or demand is slow":f>1?", raised because demand is high":""}.</div><div class="row" style="margin-top:10px"><button class="p" id="ya">I accepted</button><button class="q" id="yd">I declined</button></div>`);
+ $("#ya").onclick=()=>{S.acc++;if(a)a.free=Date.now()+mins*6e4;save();acr()};$("#yd").onclick=()=>{S.dec++;save();acr()}}
+function acr(){const n=S.acc+S.dec,ar=Math.max(1,S.ar),r=n?S.acc/n*100:100,sp=Math.floor(S.acc/(ar/100)-S.acc)-S.dec;
+ const msg=!n?"No offers counted this week.":sp>0?`You can decline ${sp} more and stay at ${ar}%.`:`<b class="r">At or below your ${ar}% goal. Accept the next decent offer.</b>`;
+ E("#ac",`This week: ${S.acc} accepted, ${S.dec} declined (${r.toFixed(0)}%). ${msg} <button class="q" id="wk" style="margin-left:6px">New week</button>`);
+ $("#wk").onclick=()=>{S.acc=S.dec=0;save();acr()}}
+
+function gh(){const w=S.wx,e=S.ev;S.wx=S.ev=0;const H=[...Array(13)].map((_,i)=>i+10),M=DN.map((_,d)=>H.map(h=>Math.max(...Z.map((z,i)=>rate(i,h,d)))));S.wx=w;S.ev=e;
+ const bw=M.map((r,d)=>{let b={v:0};for(let k=0;k<11;k++){const v=(r[k]+r[k+1]+r[k+2])/3;if(v>b.v)b={v,d,h:H[k]}}return b}).sort((x,y)=>y.v-x.v).slice(0,3);
+ return`<h2>Best times to dash</h2><div class="s">Top windows: ${bw.map(b=>`${DN[b.d]} ${fmt(b.h)} to ${fmt(b.h+3)} ($${b.v.toFixed(0)}/hr)`).join("; ")}.</div><div style="overflow-x:auto"><table class="gr"><tr><th></th>${H.map(h=>`<th>${h%12||12}${h<12?"a":"p"}</th>`).join("")}</tr>${M.map((r,d)=>`<tr><th>${DN[d]}</th>${r.map(v=>`<td style="background:color-mix(in srgb,var(--g) ${Math.round(Math.max(0,Math.min(1,(v-12)/20))*100)}%,transparent)">${v.toFixed(0)}</td>`).join("")}</tr>`).join("")}</table></div>`}
+function drawLog(){const a=avg(),zl=S.log.flatMap(zs);let h="<h2>Your numbers</h2>";
+ if(!a.h)h+='<div class="s">No sessions yet. Start a dash and it logs itself.</div>';
+ else{const rows=Z.map((z,i)=>{const L=zl.filter(x=>x.z==i),sh=L.reduce((x,y)=>x+y.h,0),se=L.reduce((x,y)=>x+y.e,0);return{n:z[0],h:sh,r:sh?se/sh:0}}).filter(x=>x.h).sort((x,y)=>y.r-x.r);
+  h+=`<div class="big">$${a.r.toFixed(2)}/hr gross</div><div class="s">${a.h.toFixed(1)} hours, $${a.e.toFixed(0)} earned, $${a.m?(a.e/a.m).toFixed(2):"0.00"}/mi, $${((a.e-S.cpm*a.m)/a.h).toFixed(2)}/hr after mileage</div><table><tr><th>Zone</th><th>Hours</th><th>$/hr</th></tr>${rows.map(x=>`<tr><td>${x.n}</td><td>${x.h.toFixed(1)}</td><td>${x.r.toFixed(2)}</td></tr>`).join("")}</table>`+
+  S.log.slice(-5).reverse().map(e=>`<div class="z"><span>${new Date(e.t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${Z[e.z]?Z[e.z][5]:""}</span><span>${e.h.toFixed(1)} h, $${e.e.toFixed(0)}, $${(e.e/e.h).toFixed(0)}/hr</span></div>`).join("")}
+ E("#sum",h);E("#gridc",gh())}
+
+const zo=Z.map((z,i)=>`<option value="${i}">${z[0]}</option>`).join("");
+E("#here",zo);E("#lz",zo);E("#dz",'<option value="">Not sure, or a busy area</option>'+zo);
+E("#day",DN.map((d,i)=>`<option value="${i}">${d}</option>`).join(""));
+const syncT=()=>{$("#day").value=T.d;$("#hr").value=T.h;$("#hl").textContent=fmt(T.h)};
+const syncS=()=>{$("#wx").checked=!!S.wx;$("#evt").checked=!!S.ev;$("#tgt").value=S.tgt;$("#mpm").value=S.mpm;$("#ar").value=S.ar;$("#cpm").value=S.cpm;$("#cb").value=S.ch.b||"";$("#cn").value=S.ch.n||"";$("#cd").value=S.ch.d||""};
+$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b==e.target));["now","offer","log","play"].forEach(s=>$("#"+s).hidden=s!=t)};
+$("#day").onchange=e=>{live=false;T.d=+e.target.value;drawNow()};
+$("#hr").oninput=e=>{live=false;T.h=+e.target.value;$("#hl").textContent=fmt(T.h);drawNow()};
+$("#live").onclick=()=>{live=true;T=nowT();syncT();drawNow()};
+$("#wx").onchange=e=>{S.wx=+e.target.checked;save();drawNow();drawLog()};
+$("#evt").onchange=e=>{S.ev=+e.target.checked;save();drawNow();drawLog()};
+$("#here").onchange=e=>{pos=ZC(+e.target.value);$("#gs").textContent="";drawNow()};
+$("#gps").onclick=()=>{try{$("#gs").textContent="Locating…";navigator.geolocation.getCurrentPosition(gp,er,{timeout:10000})}catch(e){er()}};
+$("#map").onclick=e=>{const k=e.target.closest("[data-i]");if(!k)return;const i=k.dataset.i,c=hsB(i)>0?S.hs[i].l:0,l=(c+1)%4;
+ if(l){const n=nowT();S.hs[i]={l,t:Date.now()};S.hh.push({z:+i,l,d:n.d,h:n.h});if(S.hh.length>500)S.hh.shift()}else delete S.hs[i];save();drawNow()};
+$("#clr").onclick=()=>{S.hs={};save();drawNow()};
+[["#tgt","tgt"],["#mpm","mpm"],["#ar","ar"],["#cpm","cpm"]].forEach(([s,k])=>$(s).oninput=e=>{S[k]=+e.target.value||0;save();eo();acr()});
+[["#cb","b"],["#cn","n"],["#cd","d"]].forEach(([s,k])=>$(s).oninput=e=>{S.ch[k]=+e.target.value||0;save();eo()});
+["#pay","#mi","#st","#dz","#wt"].forEach(s=>{$(s).oninput=eo;$(s).onchange=eo});
+$("#add").onclick=()=>{const h=+$("#lh").value,e=+$("#le").value,m=+$("#lm").value;if(!(h>0)||$("#le").value==="")return;
+ S.log.push({z:+$("#lz").value,h,e,m,t:Date.now()});save();["#lh","#le","#lm"].forEach(s=>$(s).value="");drawLog();drawNow()};
+$("#undo").onclick=()=>{S.log.pop();save();drawLog();drawNow()};
+syncT();syncS();drawNow();acr();drawLog();dashSkel();if(S.act)watch();
+setInterval(()=>{if(live){const n=nowT();T.d=n.d;T.h=n.h}const k=T.d+"|"+T.h;if(k!=lastK){lastK=k;syncT();drawNow()}dashLive()},5000);
+</script>
+</body>
+</html>
